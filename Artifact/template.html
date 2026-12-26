@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refugee populations in sixteen host countries</title>
+<style>__STYLE__</style>
+</head>
+<body><main class="app">
+<header class="masthead"><h1>Refugee populations</h1><p class="intro"><strong>16 high-income hosts · 2010–2025</strong></p></header>
+<div class="workspace">
+<aside class="sidebar"><p class="eyebrow">Host countries</p><nav id="country-nav" class="country-nav" aria-label="Host countries"></nav></aside>
+<div class="content">
+<div class="contextbar">
+ <div class="context-title" aria-live="polite"><p class="kicker" id="view-label">Country detail</p><h2 id="selection"></h2><span class="sub" id="population"></span></div>
+ <div class="controls" aria-label="Visualization controls">
+  <label class="host-field">Host <select id="host" aria-label="Selected host"></select></label>
+  <div class="year-control"><button class="step" id="previous" aria-label="Previous year">−</button><div class="year-track"><label for="year">Year</label><input type="range" id="year" min="2010" max="2025" value="2025" step="1"></div><output id="year-label" for="year">2025</output><button class="step" id="next" aria-label="Next year">+</button></div>
+  <button id="reset-view" title="Return to Ireland, 2025, in country detail">Reset view</button><button class="primary" id="view-toggle">Compare countries</button>
+ </div>
+</div>
+<section class="stats" aria-label="Selected country and year information" aria-live="polite">
+ <div class="stat"><div class="label">Refugees hosted</div><strong id="total"></strong><span class="sub">Year-end stock</span></div>
+ <div class="stat"><div class="label" id="rate-label">Per 1,000 residents</div><strong id="rate"></strong><span class="sub" id="rate-sub"></span></div>
+ <div class="stat ukraine"><div class="label">Ukraine-origin share</div><strong id="ukraine-share"></strong><span class="sub" id="ukraine-count"></span></div>
+</section>
+<div class="charts">
+ <section class="panel trend"><div class="chart-top"><h3 id="trend-title">Population over time</h3><span class="mode-label" id="mode-label">Fixed scale</span></div><p class="caption">Refugees per 1,000 residents</p><div id="trend" class="chart"></div></section>
+ <section class="panel lower"><div class="chart-top"><h3 id="composition-title">Main countries of origin</h3><button class="text-button" id="origin-details">All origin details</button></div><p class="caption" id="composition-caption"></p><div id="composition" class="chart"></div><div id="origin-legend" class="origin-legend" aria-label="Origin category legend"></div></section>
+ <section class="panel lower"><div class="chart-top"><h3 id="ukraine-title">Ukraine’s changing share</h3></div><p class="caption" id="ukraine-caption"></p><div id="ukraine" class="chart"></div><p class="notes-inline" id="ukraine-note"></p></section>
+</div>
+<div class="readout"><p id="readout" aria-live="polite"></p><button id="clear-pin" hidden>Unpin details</button></div>
+<footer class="foot"><p>UNHCR · World Bank · Year-end stocks, not annual arrivals.</p><button class="text-button" id="open-notes">Sources & reporting notes</button></footer>
+</div></div>
+</main>
+<dialog id="compare-dialog" aria-labelledby="compare-title"><div class="dialog-top"><div><h2 id="compare-title">Compare countries</h2></div><button data-close="compare-dialog" aria-label="Close comparison selection">Close</button></div><p>Select two or more countries.</p><fieldset id="compare-options"><legend class="sr-only">Countries to compare</legend></fieldset><div class="compare-actions"><p id="compare-status" aria-live="polite"></p><div class="compare-action-buttons"><button id="reset-comparison">Reset view</button><button class="primary" id="apply-comparison">Apply comparison</button></div></div></dialog>
+<dialog id="notes-dialog"><div class="dialog-top"><h2>Definitions and reporting notes</h2><button data-close="notes-dialog">Close</button></div><p>Refugee counts are UNHCR reported year-end stocks, including people in refugee-like situations. Other population columns, including asylum-seekers, are not added.</p><p>Rates divide a year-end refugee stock by the same calendar year’s World Bank midyear population estimate, then multiply by 1,000. Chart 1 always includes all reported origins and uses one fixed scale for every host and view.</p><p>Missing origin–host–year records are not zero. Explicit zeros are retained. Unknown and stateless origin categories remain in total stocks and composition denominators.</p><p>Country detail: Chart 2 ranks the six largest named origins in the selected host and year. Its bars show shares of the full reported total; displayed bars need not sum to 100%. Unknown and stateless categories are shown separately below the chart. Chart 3 is a line chart of the Ukraine-origin share of the host’s total from 2018 to 2025, with a fixed 0–100% scale and a marker for the 2022 full-scale invasion. This is a composition comparison, not evidence of a causal effect of war.</p><p>Selected-country comparison: Chart 2 uses five fixed named origins selected by their combined 2025 stocks across the 16 available hosts, followed by other named origins, unknown and stateless categories. Chart 3 shows absolute Ukraine-origin stocks. Exact origin values and explicit zeros are available in Origin details.</p><p>Years before 2018 can still be selected for Charts 1 and 2; they are outside Chart 3’s focus period. Amber denotes Ukraine in the country-detail origin ranking and share trend; country colours identify hosts in comparison views.</p><p><a href="https://api.unhcr.org/docs/refugee-statistics.html" target="_blank" rel="noreferrer">UNHCR API documentation</a> · <a href="https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SP.POP.TOTL" target="_blank" rel="noreferrer">World Bank population definition</a></p><h2 id="notes-selection"></h2><ul id="notes-list"></ul><p class="small">Official notes below are retained from the downloaded UNHCR footnotes. Notes describe statistical coverage and should be read before interpreting changes.</p></dialog>
+<dialog id="origin-dialog"><div class="dialog-top"><h2 id="origin-title">Origin details</h2><button data-close="origin-dialog">Close</button></div><p id="origin-summary"></p><div class="table-wrap"><table><thead><tr><th scope="col">Origin</th><th scope="col">Year-end count</th><th scope="col">Share</th></tr></thead><tbody id="origin-rows"></tbody></table></div></dialog>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const DATA=JSON.parse(document.getElementById('data').textContent);
+const hostNames=Object.fromEntries(DATA.hosts), years=DATA.years;
+const hostColours={IRL:'#147f77',DEU:'#2e608d',POL:'#bb782c',FRA:'#9667a0',ESP:'#b65260',GBR:'#547e42',SWE:'#95682c',NLD:'#6554a0',AUT:'#993e60',CHE:'#397d98',BEL:'#677431',NOR:'#5d657f',CZE:'#4278aa',FIN:'#735c8e',DNK:'#9f6350',ITA:'#50877b'};
+const focusColour = '#176853';
+const ukraineColour = '#9d5613';
+const originColours = [ukraineColour, '#376d89', '#4a826a', '#866497', '#a35762', '#d7e2da', '#697a75', '#e9dec7'];
+const originLabels={UKR:'Ukraine',SYR:'Syria',AFG:'Afghanistan',VEN:'Venezuela',IRQ:'Iraq',ERI:'Eritrea',OTHER:'Other named origins',UNK:'Unknown',XXA:'Stateless'};
+const categories=[...DATA.major,'OTHER','UNK','XXA'];
+const state={host:'IRL',year:2025,view:'country',comparison:['IRL','DEU'],pinned:null};
+const $=id=>document.getElementById(id), fmt=n=>n.toLocaleString('en-IE'), pct=n=>(n*100).toFixed(1)+'%';
+const compact=n=>n>=1e6?(n/1e6).toFixed(2)+'m':n>=1000?(n/1000).toFixed(0)+'k':String(n);
+const group=(h,y)=>DATA.groups[h][y];
+function ukr(g){return g.origins.UKR ? g.origins.UKR[1] : null;}
+function rate(h,y){const g=group(h,y);return g.total/g.population*1000;}
+// Keep one fixed scale for every country and comparison view.
+const RATE_MAX=Math.ceil(Math.max(...DATA.hosts.flatMap(([h])=>years.map(y=>group(h,y).total/group(h,y).population*1000)))/10)*10;
+const comparedHosts=()=>DATA.hosts.filter(([host])=>state.comparison.includes(host));
+const UKR_START=2018, UKR_END=2025;
+function el(tag,attrs={},content){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(content!==undefined)n.textContent=content;return n;}
+function add(svg,tag,attrs,content){const n=el(tag,attrs,content);svg.append(n);return n;}
+function chart(id,label){const box=$(id),w=box.clientWidth,h=box.clientHeight;box.replaceChildren();const svg=el('svg',{viewBox:`0 0 ${w} ${h}`,role:'group','aria-label':label});box.append(svg);return{svg,w,h};}
+function line(svg,x1,y1,x2,y2,attrs={}){return add(svg,'line',{x1,y1,x2,y2,...attrs});}
+function txt(svg,x,y,s,attrs={}){return add(svg,'text',{x,y,...attrs},s);}
+function detail(s){$('readout').textContent=s;}
+function defaultDetail(){const g=group(state.host,state.year),previous=state.year>2010?group(state.host,state.year-1):null;if(!previous)return `2010 baseline · ${fmt(g.total)} refugees`;const change=g.total-previous.total;return `Change since ${state.year-1}: ${change>=0?'+':'−'}${fmt(Math.abs(change))} (${change>=0?'+':''}${(change/previous.total*100).toFixed(1)}%).`;}
+function restoreDetail(){detail(state.pinned||defaultDetail());$('clear-pin').hidden=!state.pinned;}
+function select(host,year,message){state.host=host;state.year=year;state.pinned=message||null;render();}
+function attach(node,hover,click){node.classList.add('mark');node.addEventListener('mouseenter',()=>detail(hover()));node.addEventListener('mouseleave',restoreDetail);node.addEventListener('focus',()=>detail(hover()));node.addEventListener('blur',restoreDetail);node.addEventListener('click',click);node.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click(e);}});}
+function trendMessage(h,y){const r=rate(h,y),g=group(h,y);return `${hostNames[h]} · ${y}: ${fmt(g.total)} refugees, ${r.toFixed(2)} per 1,000 residents. Population estimate: ${fmt(g.population)}.`;}
+function avoidCollisions(items,min,max,gap){items.sort((a,b)=>a.y-b.y);let previous=min-gap;for(const a of items){a.labelY=Math.max(a.y,previous+gap);previous=a.labelY;}if(items.length&&items.at(-1).labelY>max){const shift=items.at(-1).labelY-max;for(const a of items)a.labelY-=shift;}return items;}
+function drawTrend(){const{svg,w,h}=chart('trend',`Refugees per thousand residents, ${state.view==='country'?hostNames[state.host]:'selected hosts'}, 2010 to 2025. Fixed scale.`);const left=42,right=w<360?65:w<650?92:156,top=12,bottom=25,pw=w-left-right,ph=h-top-bottom,x=y=>left+(y-2010)/15*pw,y=v=>top+ph*(1-v/RATE_MAX);
+ for(let t=0;t<=RATE_MAX;t+=10){line(svg,left,y(t),left+pw,y(t),{class:'grid'});txt(svg,left-9,y(t)+3,t,{'text-anchor':'end',class:'axis'});}
+ for(const yr of(w<650?[2010,2015,2020,2025]:[2010,2013,2016,2019,2022,2025]))txt(svg,x(yr),h-5,yr,{'text-anchor':'middle',class:'axis'});
+ line(svg,x(state.year),top,x(state.year),top+ph,{stroke:'#82939e','stroke-dasharray':'3 4'});
+ const ends=[];
+ const singleHost = state.view === 'country';
+ for(const[host,name]of(singleHost?DATA.hosts.filter(([h])=>h===state.host):comparedHosts())){const a=years.map(yr=>({year:yr,value:rate(host,yr)}));let path='';let broken=true;for(const p of a){if(p.value===null){broken=true;continue;}path+=`${broken?'M':'L'}${x(p.year)},${y(p.value)} `;broken=false;}
+  const colour = singleHost ? focusColour : hostColours[host];
+  if (singleHost) {
+   const baseline = top + ph;
+   add(svg, 'path', {d: path + `L${x(2025)},${baseline} L${x(2010)},${baseline} Z`, fill: '#e4efe5', 'pointer-events': 'none'});
+  }
+  add(svg,'path',{d:path,fill:'none',stroke:colour,'stroke-width':state.host===host?3:2,'stroke-linejoin':'round',opacity:state.host===host?1:.8});
+  const hit=add(svg,'path',{d:path,fill:'none',stroke:'transparent','stroke-width':14,tabindex:0,role:'button','aria-label':`Select ${name}`});
+  attach(hit,()=>trendMessage(host,state.year),e=>{let yr=state.year;if(e.clientX){const r=svg.getBoundingClientRect();yr=Math.max(2010,Math.min(2025,Math.round(2010+((e.clientX-r.left)*w/r.width-left)/pw*15)));}select(host,yr,trendMessage(host,yr));});
+  for(const p of a){if(p.value===null)continue;const selected=host===state.host,point=add(svg,'circle',{cx:x(p.year),cy:y(p.value),r:selected?(p.year===state.year?5:3):0,fill:colour,...(selected?{tabindex:0,role:'button','aria-label':trendMessage(host,p.year)}:{})});if(selected)attach(point,()=>trendMessage(host,p.year),()=>select(host,p.year,trendMessage(host,p.year)));}
+  const last=a.at(-1);if(last.value!==null)ends.push({host,name,y:y(last.value),value:last.value});
+ }
+ for(const p of avoidCollisions(ends,top+8,top+ph-2,17)){line(svg,left+pw+4,p.y,left+pw+15,p.labelY,{stroke:singleHost?focusColour:hostColours[p.host]});const label=txt(svg,left+pw+19,p.labelY+4,`${w<650?p.host:p.name} ${p.value.toFixed(1)}`,{'font-weight':p.host===state.host?600:400});label.setAttribute('role','button');label.setAttribute('tabindex','0');attach(label,()=>trendMessage(p.host,2025),()=>select(p.host,2025,trendMessage(p.host,2025)));}
+}
+function compositionParts(g){return categories.map(c=>({code:c,n:c==='OTHER'?Object.entries(g.origins).filter(([k])=>!DATA.major.includes(k)&&!['UNK','XXA'].includes(k)).reduce((s,[,v])=>s+v[1],0):g.origins[c]?.[1]??null}));}
+function compositionMessage(host,c,n){const g=group(host,state.year);return `${hostNames[host]} · ${state.year} · ${originLabels[c]||g.origins[c]?.[0]||c}: ${n===null?'no reported record':fmt(n)+' refugees ('+pct(n/g.total)+' of all reported origins)'}.`;}
+function segmentTextColour(hex,opacity){const rgb=[1,3,5].map((i,j)=>(parseInt(hex.slice(i,i+2),16)*opacity+[248,250,251][j]*(1-opacity))/255);const linear=rgb.map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),lum=linear[0]*.2126+linear[1]*.7152+linear[2]*.0722;return 1.05/(lum+.05)>(lum+.05)/.084?'#fff':'#203648';}
+function drawOriginRanking(){const g=group(state.host,state.year),origins=Object.entries(g.origins).filter(([c])=>!['UNK','XXA'].includes(c)).sort((a,b)=>b[1][1]-a[1][1]||a[0].localeCompare(b[0])).slice(0,6);const{svg,w,h}=chart('composition',`Six largest named refugee origins in ${hostNames[state.host]}, ${state.year}. Shares of all reported refugees.`);const left=w<440?95:145,right=w<440?94:130,top=5,bottom=22,pw=w-left-right,ph=h-top-bottom,row=ph/6,bh=Math.min(19,row*.7);
+ for(const p of[0,.25,.5,.75,1]){line(svg,left+p*pw,top,left+p*pw,top+ph,{class:'grid'});txt(svg,left+p*pw,h-4,`${p*100}%`,{'text-anchor':'middle',class:'axis'});}
+ origins.forEach(([code,[name,n]],i)=>{const yy=top+i*row+(row-bh)/2,label=originLabels[code]||name,limit=w<440?13:20,shortName=label.length>limit?label.slice(0,limit-1)+'…':label;txt(svg,left-8,yy+bh/2+4,shortName,{'text-anchor':'end'});const rect=add(svg,'rect',{x:left,y:yy,width:n/g.total*pw,height:bh,rx:2,fill:code==='UKR'?ukraineColour:'#53917c',tabindex:0,role:'button','aria-label':compositionMessage(state.host,code,n)});attach(rect,()=>compositionMessage(state.host,code,n),()=>select(state.host,state.year,compositionMessage(state.host,code,n)));txt(svg,left+n/g.total*pw+6,yy+bh/2+4,`${pct(n/g.total)} · ${fmt(n)}`,{style:'font-size:12px','pointer-events':'none'});});
+ const unknown=g.origins.UNK?.[1],stateless=g.origins.XXA?.[1];$('origin-legend').textContent=`Unknown: ${unknown===undefined?'no record':fmt(unknown)} · Stateless: ${stateless===undefined?'no record':fmt(stateless)}.`;
+}
+function drawComposition(){if(state.view==='country')return drawOriginRanking();const{svg,w,h}=chart('composition',`Origin composition in ${state.year}, percentages of all reported refugees.`);const left=w<440?42:100,right=10,top=8,bottom=22,pw=w-left-right,ph=h-top-bottom,row=ph/state.comparison.length,bh=Math.min(24,row*.67);
+ for(const p of[0,.25,.5,.75,1]){line(svg,left+p*pw,top,left+p*pw,top+ph,{class:'grid'});txt(svg,left+p*pw,h-4,`${p*100}%`,{'text-anchor':'middle',class:'axis'});}
+ comparedHosts().forEach(([host,name],i)=>{const yy=top+i*row+(row-bh)/2;txt(svg,left-8,yy+bh/2+4,w<440?host:name,{'text-anchor':'end','font-weight':host===state.host?600:400});let offset=0;const g=group(host,state.year),parts=compositionParts(g);if(parts.reduce((s,p)=>s+(p.n??0),0)!==g.total)throw Error('Composition total mismatch');
+  parts.forEach((p,j)=>{if(p.n===null||p.n===0)return;const width=p.n/g.total*pw,opacity=host===state.host?1:.7,rect=add(svg,'rect',{x:left+offset,y:yy,width,height:bh,fill:originColours[j],opacity,tabindex:0,role:'button','aria-label':compositionMessage(host,p.code,p.n)});attach(rect,()=>compositionMessage(host,p.code,p.n),()=>select(host,state.year,compositionMessage(host,p.code,p.n)));if(width>43)txt(svg,left+offset+width/2,yy+bh/2+4,`${Math.round(p.n/g.total*100)}%`,{'text-anchor':'middle',style:`fill:${segmentTextColour(originColours[j],opacity)};font-size:12px`,'pointer-events':'none'});offset+=width;});
+  if(host===state.host)add(svg,'rect',{x:left-2,y:yy-2,width:pw+4,height:bh+4,fill:'none',stroke:'#203648','stroke-width':1,'pointer-events':'none'});
+ });
+ $('origin-legend').replaceChildren();categories.forEach((c,i)=>{const key=document.createElement('span');key.className='key';const sw=document.createElement('span');sw.className='swatch';sw.style.background=originColours[i];key.append(sw,document.createTextNode(originLabels[c]||c));$('origin-legend').append(key);});
+}
+function ukraineMessage(host,yr){const g=group(host,yr),n=ukr(g);return `${hostNames[host]} · ${yr} · Ukraine: ${n===null?'no reported record':fmt(n)+' refugees ('+pct(n/g.total)+' of all origins)'}.`;}
+function drawUkraineProfile(){const{svg,w,h}=chart('ukraine',`Ukraine's share of all reported refugees within ${hostNames[state.host]}, ${UKR_START} to ${UKR_END}. Fixed zero to one hundred percent scale.`);const left=38,right=48,top=10,bottom=25,pw=w-left-right,ph=h-top-bottom,x=year=>left+(year-UKR_START)/(UKR_END-UKR_START)*pw,y=v=>top+ph*(1-v);
+ for(const v of[0,.25,.5,.75,1]){line(svg,left,y(v),left+pw,y(v),{class:'grid'});txt(svg,left-7,y(v)+3,`${v*100}%`,{'text-anchor':'end',class:'axis'});}
+ const tickYears=w<500?[2018,2020,2022,2025]:Array.from({length:8},(_,i)=>2018+i);for(const year of tickYears)txt(svg,x(year),h-6,year,{'text-anchor':'middle',class:'axis'});
+ line(svg,x(2022),top+12,x(2022),top+ph,{stroke:'#82939e','stroke-dasharray':'3 4'});txt(svg,x(2022)-5,top+8,'2022 full-scale invasion',{'text-anchor':'end',class:'axis'});
+ if(state.year>=UKR_START&&state.year!==2022)line(svg,x(state.year),top,x(state.year),top+ph,{stroke:'#82939e','stroke-dasharray':'3 4'});
+ let path='',broken=true;const points=[];for(let year=UKR_START;year<=UKR_END;year++){const g=group(state.host,year),n=ukr(g);if(n===null){broken=true;continue;}const share=n/g.total;path+=`${broken?'M':'L'}${x(year)},${y(share)} `;broken=false;points.push({year,share});}
+ add(svg,'path',{d:path,fill:'none',stroke:ukraineColour,'stroke-width':3});
+ for(const p of points){const point=add(svg,'circle',{cx:x(p.year),cy:y(p.share),r:p.year===state.year?5:3.5,fill:ukraineColour,tabindex:0,role:'button','aria-label':ukraineMessage(state.host,p.year)});attach(point,()=>ukraineMessage(state.host,p.year),()=>select(state.host,p.year,ukraineMessage(state.host,p.year)));if(p.year===state.year&&p.year!==UKR_END)txt(svg,x(p.year),y(p.share)+(p.share>.85?18:-9),pct(p.share),{'text-anchor':'middle','pointer-events':'none'});}
+ const last=points.find(p=>p.year===UKR_END);if(last)txt(svg,x(last.year)+8,Math.max(top+8,y(last.share)+4),pct(last.share),{'font-weight':600,'pointer-events':'none'});
+}
+function drawUkraine(){if(state.view==='country')return drawUkraineProfile();const maximum=Math.max(1,...comparedHosts().flatMap(([host])=>years.filter(y=>y>=UKR_START).map(y=>ukr(group(host,y))??0))),unit=10**Math.floor(Math.log10(maximum))/2,UKR_MAX=Math.ceil(maximum/unit)*unit;const{svg,w,h}=chart('ukraine',`Ukraine-origin refugee counts in selected hosts, ${UKR_START} to ${UKR_END}.`);const left=44,right=w<500?105:155,top=9,bottom=27,pw=w-left-right,ph=h-top-bottom,x=yr=>left+(yr-UKR_START)/(UKR_END-UKR_START)*pw,y=v=>top+ph*(1-v/UKR_MAX);
+ for(const n of[0,UKR_MAX/3,UKR_MAX*2/3,UKR_MAX]){line(svg,left,y(n),left+pw,y(n),{class:'grid'});txt(svg,left-6,y(n)+3,n===0?'0':compact(n),{'text-anchor':'end',class:'axis'});}
+ const tickYears=w<500?[2018,2020,2022,2025]:Array.from({length:8},(_,i)=>2018+i);for(const yr of tickYears)txt(svg,x(yr),h-6,yr,{'text-anchor':yr===2025?'end':'middle',class:'axis'});
+ if(state.year>=UKR_START)line(svg,x(state.year),top,x(state.year),top+ph,{stroke:'#82939e','stroke-dasharray':'3 4'});
+ const ends=[];for(const[host,name]of comparedHosts()){let path='',broken=true;for(let yr=UKR_START;yr<=UKR_END;yr++){const n=ukr(group(host,yr));if(n===null){broken=true;continue;}path+=`${broken?'M':'L'}${x(yr)},${y(n)} `;broken=false;}
+  add(svg,'path',{d:path,fill:'none',stroke:hostColours[host],'stroke-width':host===state.host?3.2:2,opacity:host===state.host?1:.65});
+  for(let yr=UKR_START;yr<=UKR_END;yr++){const n=ukr(group(host,yr));if(n===null)continue;const pt=add(svg,'circle',{cx:x(yr),cy:y(n),r:host===state.host?4:3,fill:hostColours[host],tabindex:0,role:'button','aria-label':ukraineMessage(host,yr)});attach(pt,()=>ukraineMessage(host,yr),()=>select(host,yr,ukraineMessage(host,yr)));}
+  const n=ukr(group(host,2025));if(n!==null)ends.push({host,name,y:y(n),n});
+ }
+ for(const p of avoidCollisions(ends,top+5,top+ph+5,15)){line(svg,left+pw+4,p.y,left+pw+13,p.labelY,{stroke:hostColours[p.host]});txt(svg,left+pw+17,p.labelY+3,`${w<500?p.host:p.name} ${compact(p.n)}`,{'font-weight':p.host===state.host?600:400,style:'font-size:12px'});}
+}
+function fillNotes(){const heading=`Official notes for ${hostNames[state.host]}`;$('notes-selection').textContent=heading;$('notes-list').replaceChildren();const notes=DATA.notes.filter(n=>n.host===state.host);if(!notes.length){const li=document.createElement('li');li.textContent='No host-specific REF footnote was returned for this country in the saved download. This does not establish identical coverage over time.';$('notes-list').append(li);}for(const n of notes){const li=document.createElement('li');li.textContent=`${n.years}: ${n.text}`;$('notes-list').append(li);}}
+function fillOrigins(){const g=group(state.host,state.year);$('origin-title').textContent=`${hostNames[state.host]} · ${state.year} · origin details`;$('origin-summary').textContent=`${fmt(g.total)} reported refugees. All source records are shown, including explicit zeros. Missing fixed-category records are listed as “No record”, not zero.`;$('origin-rows').replaceChildren();const rows=Object.entries(g.origins).sort((a,b)=>b[1][1]-a[1][1]);for(const c of DATA.major)if(!g.origins[c])rows.push([c,[originLabels[c]||c,null]]);for(const[c,[name,n]]of rows){const tr=document.createElement('tr');for(const[value,numeric]of[[name,false],[n===null?'No record':fmt(n),true],[n===null?'—':pct(n/g.total),true]]){const td=document.createElement('td');td.textContent=value;if(numeric)td.className='num';tr.append(td);}$('origin-rows').append(tr);}}
+function render(){
+ $('host').value=state.host;$('year').value=state.year;$('year-label').textContent=state.year;$('previous').disabled=state.year===2010;$('next').disabled=state.year===2025;
+ const g=group(state.host,state.year),u=ukr(g),r=rate(state.host,state.year),country=state.view==='country',name=hostNames[state.host],phrase=state.host==='GBR'?'the United Kingdom':name;
+ document.querySelector('.content').dataset.view=state.view;
+ $('view-toggle').textContent=country?'Compare countries':`Edit comparison (${state.comparison.length})`;$('view-label').textContent=country?'Country detail':`${state.comparison.length}-country comparison`;
+ document.querySelector('.content').classList.toggle('many-hosts',!country&&state.comparison.length>6);
+ document.querySelector('.content').style.setProperty('--compare-height',`${Math.max(190,state.comparison.length*24+40)}px`);
+ $('selection').textContent=name;$('population').textContent=`${state.year} · Population ${fmt(g.population)}`;$('total').textContent=fmt(g.total);$('rate-label').textContent='Per 1,000 residents';$('rate').textContent=r.toFixed(2);$('rate-sub').textContent='Midyear population';$('ukraine-share').textContent=u===null?'No record':pct(u/g.total);$('ukraine-count').textContent=u===null?'Ukraine-origin record unavailable':`${fmt(u)} Ukraine-origin refugees`;
+ for(const b of document.querySelectorAll('.country-button'))b.setAttribute('aria-pressed',b.dataset.host===state.host);
+ $('trend-title').textContent=country?'Population over time':'Population relative to host size';$('mode-label').textContent=`Shared 0–${RATE_MAX} scale`;
+ $('composition-title').textContent=country?'Main countries of origin':'Origins across selected hosts';$('composition-caption').textContent=country?`${state.year} · six largest named origins · share of all refugees`:`${state.year} · all reported origins · fixed origin categories`;
+ $('ukraine-title').textContent=country?'Ukraine’s changing share':'Ukraine-origin populations';$('ukraine-caption').textContent=`${country?'Share of all refugees':'Year-end refugee counts'} · ${UKR_START}–${UKR_END}${state.year<UKR_START?' · selected year outside period':''}`;
+ $('ukraine-note').textContent=(country?state.host==='DEU':state.comparison.includes('DEU'))?'Germany’s reporting coverage changed in 2025.':'';
+ drawTrend();drawComposition();drawUkraine();fillNotes();fillOrigins();restoreDetail();
+}
+for(const[c,name]of DATA.hosts){const o=document.createElement('option');o.value=c;o.textContent=name;$('host').append(o);const b=document.createElement('button');b.type='button';b.className='country-button';b.dataset.host=c;b.setAttribute('aria-label',`Explore ${name}`);const label=document.createElement('span');label.className='name';label.textContent=name;const iso=document.createElement('span');iso.className='iso';iso.textContent=c;b.append(label,iso);b.addEventListener('click',()=>{state.view='country';select(c,state.year);});$('country-nav').append(b);}
+$('host').addEventListener('change',e=>{state.view='country';select(e.target.value,state.year);});$('year').addEventListener('input',e=>select(state.host,Number(e.target.value)));$('previous').addEventListener('click',()=>select(state.host,state.year-1));$('next').addEventListener('click',()=>select(state.host,state.year+1));$('view-toggle').addEventListener('click',()=>{const initial=state.view==='country'&&!state.comparison.includes(state.host)?[state.host,...state.comparison.slice(1)]:state.comparison;for(const input of $('compare-options').querySelectorAll('input'))input.checked=initial.includes(input.value);updateComparisonStatus();$('compare-dialog').showModal();});
+function resetView(){Object.assign(state,{host:'IRL',year:2025,view:'country',comparison:['IRL','DEU'],pinned:null});if($('compare-dialog').open)$('compare-dialog').close();render();}
+$('reset-view').addEventListener('click',resetView);$('reset-comparison').addEventListener('click',resetView);
+function updateComparisonStatus(){const count=$('compare-options').querySelectorAll('input:checked').length;$('compare-status').textContent=count<2?'Choose at least two countries.':`${count} countries selected`;$('apply-comparison').disabled=count<2;}
+for(const[code,name]of DATA.hosts){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.value=code;input.addEventListener('change',updateComparisonStatus);label.append(input,document.createTextNode(name));$('compare-options').append(label);}
+$('apply-comparison').addEventListener('click',()=>{state.comparison=Array.from($('compare-options').querySelectorAll('input:checked'),i=>i.value);if(state.comparison.length<2)return;if(!state.comparison.includes(state.host))state.host=state.comparison[0];state.view='compare';state.pinned=null;$('compare-dialog').close();render();});$('clear-pin').addEventListener('click',()=>{state.pinned=null;restoreDetail();});$('open-notes').addEventListener('click',()=>$('notes-dialog').showModal());$('origin-details').addEventListener('click',()=>$('origin-dialog').showModal());for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>$(b.dataset.close).close());
+let resizeFrame;const resizeObserver=new ResizeObserver(()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(render);});for(const box of document.querySelectorAll('.chart'))resizeObserver.observe(box);render();
+</script></body></html>

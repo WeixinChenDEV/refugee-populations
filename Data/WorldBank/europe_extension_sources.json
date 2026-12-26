@@ -1,0 +1,7 @@
+{
+  "download_date": "2026-11-27",
+  "api_url": "https://api.worldbank.org/v2/country/CZE;FIN;DNK;ITA/indicator/SP.POP.TOTL?date=2010:2025&format=json&per_page=100",
+  "source_last_updated": "2026-11-11",
+  "rows": 64,
+  "missing_values": 0
+}

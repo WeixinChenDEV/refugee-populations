@@ -1,0 +1,182 @@
+{
+  "download_date": "2026-11-27",
+  "api_url": "https://api.worldbank.org/v2/country/SWE;NLD;AUT;CHE;BEL;NOR?format=json",
+  "response": [
+    {
+      "page": 1,
+      "pages": 1,
+      "per_page": "50",
+      "total": 6
+    },
+    [
+      {
+        "id": "AUT",
+        "iso2Code": "AT",
+        "name": "Austria",
+        "region": {
+          "id": "ECS",
+          "iso2code": "Z7",
+          "value": "Europe & Central Asia"
+        },
+        "adminregion": {
+          "id": "",
+          "iso2code": "",
+          "value": ""
+        },
+        "incomeLevel": {
+          "id": "HIC",
+          "iso2code": "XD",
+          "value": "High income"
+        },
+        "lendingType": {
+          "id": "LNX",
+          "iso2code": "XX",
+          "value": "Not classified"
+        },
+        "capitalCity": "Vienna",
+        "longitude": "16.3798",
+        "latitude": "48.2201"
+      },
+      {
+        "id": "BEL",
+        "iso2Code": "BE",
+        "name": "Belgium",
+        "region": {
+          "id": "ECS",
+          "iso2code": "Z7",
+          "value": "Europe & Central Asia"
+        },
+        "adminregion": {
+          "id": "",
+          "iso2code": "",
+          "value": ""
+        },
+        "incomeLevel": {
+          "id": "HIC",
+          "iso2code": "XD",
+          "value": "High income"
+        },
+        "lendingType": {
+          "id": "LNX",
+          "iso2code": "XX",
+          "value": "Not classified"
+        },
+        "capitalCity": "Brussels",
+        "longitude": "4.36761",
+        "latitude": "50.8371"
+      },
+      {
+        "id": "CHE",
+        "iso2Code": "CH",
+        "name": "Switzerland",
+        "region": {
+          "id": "ECS",
+          "iso2code": "Z7",
+          "value": "Europe & Central Asia"
+        },
+        "adminregion": {
+          "id": "",
+          "iso2code": "",
+          "value": ""
+        },
+        "incomeLevel": {
+          "id": "HIC",
+          "iso2code": "XD",
+          "value": "High income"
+        },
+        "lendingType": {
+          "id": "LNX",
+          "iso2code": "XX",
+          "value": "Not classified"
+        },
+        "capitalCity": "Bern",
+        "longitude": "7.44821",
+        "latitude": "46.948"
+      },
+      {
+        "id": "NLD",
+        "iso2Code": "NL",
+        "name": "Netherlands",
+        "region": {
+          "id": "ECS",
+          "iso2code": "Z7",
+          "value": "Europe & Central Asia"
+        },
+        "adminregion": {
+          "id": "",
+          "iso2code": "",
+          "value": ""
+        },
+        "incomeLevel": {
+          "id": "HIC",
+          "iso2code": "XD",
+          "value": "High income"
+        },
+        "lendingType": {
+          "id": "LNX",
+          "iso2code": "XX",
+          "value": "Not classified"
+        },
+        "capitalCity": "Amsterdam",
+        "longitude": "4.89095",
+        "latitude": "52.3738"
+      },
+      {
+        "id": "NOR",
+        "iso2Code": "NO",
+        "name": "Norway",
+        "region": {
+          "id": "ECS",
+          "iso2code": "Z7",
+          "value": "Europe & Central Asia"
+        },
+        "adminregion": {
+          "id": "",
+          "iso2code": "",
+          "value": ""
+        },
+        "incomeLevel": {
+          "id": "HIC",
+          "iso2code": "XD",
+          "value": "High income"
+        },
+        "lendingType": {
+          "id": "LNX",
+          "iso2code": "XX",
+          "value": "Not classified"
+        },
+        "capitalCity": "Oslo",
+        "longitude": "10.7387",
+        "latitude": "59.9138"
+      },
+      {
+        "id": "SWE",
+        "iso2Code": "SE",
+        "name": "Sweden",
+        "region": {
+          "id": "ECS",
+          "iso2code": "Z7",
+          "value": "Europe & Central Asia"
+        },
+        "adminregion": {
+          "id": "",
+          "iso2code": "",
+          "value": ""
+        },
+        "incomeLevel": {
+          "id": "HIC",
+          "iso2code": "XD",
+          "value": "High income"
+        },
+        "lendingType": {
+          "id": "LNX",
+          "iso2code": "XX",
+          "value": "Not classified"
+        },
+        "capitalCity": "Stockholm",
+        "longitude": "18.0645",
+        "latitude": "59.3327"
+      }
+    ]
+  ]
+}

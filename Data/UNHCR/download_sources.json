@@ -1,0 +1,35 @@
+{
+  "download_date": "2026-11-16",
+  "population_url": "https://api.unhcr.org/population/v1/population/?yearFrom=1951&yearTo=2025&coo_all=true&coa_all=true&cf_type=ISO&download=true",
+  "country_lookup_url": "https://api.unhcr.org/population/v1/countries/?limit=1000&cf_type=ISO",
+  "documentation": "https://api.unhcr.org/docs/refugee-statistics.html",
+  "full_data_scope": "All origins and hosts returned by the population endpoint; all returned population columns retained. Country/area categories include special categories and are not a count of sovereign states.",
+  "working_data_scope": "2010–2025, all origins and hosts; refugee field only, retaining explicitly reported zero values. This is a convenient working window, not a final analysis decision.",
+  "population_field": "Refugees under UNHCR's mandate",
+  "population_definition": "Refugees under UNHCR mandate including people in refugee-like situations. Working CSV excludes other population columns; full CSV retains them.",
+  "interpretation": "Refugee counts are reported year-end stocks, not annual arrivals or routes. Do not sum different population categories without checking definitions. Missing records are not zero; numeric completeness does not guarantee real-world coverage. Historical changes in country categories and reporting can affect comparisons.",
+  "afghanistan_2022_context": "https://data.unhcr.org/en/documents/download/101659",
+  "quality_checks": {
+    "full_rows": 138816,
+    "full_years": [
+      1951,
+      2025
+    ],
+    "origin_country_or_area_categories": 216,
+    "host_country_or_area_categories": 196,
+    "working_rows_2010_2025": 83328,
+    "working_origin_categories": 214,
+    "working_host_categories": 193,
+    "rows_2025": 6287,
+    "duplicate_year_origin_host_keys": 0,
+    "non_numeric_refugee_values": 0,
+    "blank_origin_or_host_codes": 0
+  },
+  "sha256": {
+    "population_all_countries_1951_2025.csv": "6b9abbe7d899a9de55632e6293f598584485844dbaa1498de91644baa9437f23",
+    "population_all_countries_1951_2025.zip": "45760a2c048c3956f758ffc0782d23cd8ef293edc5dc857ae043e94ca83e468f",
+    "refugees_all_countries_2010_2025.csv": "421d47b564c2315f4f9c0ae62a3cc07b369b783123d2276a575996efa2be29e6",
+    "footnotes.csv": "3987f6edb2cfbc99aef4c2e62ac2075cb5746325c50db3c076b35e99488032e1",
+    "countries.json": "5608a3a1e54aa5b86c16a45a3491363d2a2a6abd1a49b8e294f97e5d7c05760d"
+  }
+}

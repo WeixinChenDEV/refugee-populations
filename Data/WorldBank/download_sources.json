@@ -1,0 +1,15 @@
+{
+  "download_date": "2026-11-16",
+  "api_url": "https://api.worldbank.org/v2/country/IRL;DEU;POL;FRA;ESP;GBR/indicator/SP.POP.TOTL?date=2010:2025&format=json&per_page=200",
+  "indicator": "SP.POP.TOTL",
+  "definition_url": "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/SP.POP.TOTL",
+  "population_reference": "Midyear population estimates, all residents regardless of legal status or citizenship.",
+  "source_last_updated": "2026-11-11",
+  "rows": 96,
+  "missing_values": 0,
+  "rate_definition": "UNHCR reported year-end refugee stock / World Bank population in the same calendar year * 1000. Denominator is a midyear estimate, not an exact year-end population.",
+  "sha256": {
+    "population_six_hosts_2010_2025.json": "104b6d81948d7ed0d170993e841d5eaa7c88fb454c6166a20267a36b62405e9a",
+    "population_six_hosts_2010_2025.csv": "59746c9c6123f1e181288108158455d109e59fe737cc96786ba5ff793aecf1c4"
+  }
+}
